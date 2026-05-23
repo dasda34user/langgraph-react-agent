@@ -1,15 +1,17 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from flask import Flask, request, jsonify
-from langchain_community.chat_models import ChatOpenAI
-from langchain.schema import HumanMessage
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage
 import os
 
 app = Flask(__name__)
 
-# Set your OpenAI API key here
-os.environ["OPENAI_API_KEY"] = "your-api-key-here"  # Replace with your real API key
-
-# Initialize ChatOpenAI instance (use gpt-3.5-turbo or gpt-4 if you have access)
-chat = ChatOpenAI(model="gpt-4o-mini")
+chat = ChatOpenAI(
+    model=os.getenv("MODEL_NAME", "deepseek-chat"),
+    base_url=os.getenv("OPENAI_BASE_URL", "https://api.deepseek.com"),
+)
 
 @app.route("/chat", methods=["POST"])
 def chat_api():
@@ -25,7 +27,3 @@ def chat_api():
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-'''
-curl -X POST http://127.0.0.1:5000/chat -H "Content-Type: application/json" -d "{\"message\": \"What's the capital of France?\"}"
-'''

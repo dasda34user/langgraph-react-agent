@@ -1,11 +1,16 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from flask import Flask, request, jsonify
-import openai
+from openai import OpenAI
 import os
 
+# c创建基础客户端
 app = Flask(__name__)
+client = OpenAI(
+    base_url=os.getenv("OPENAI_BASE_URL", "https://api.deepseek.com"),
+)
 
-# Set your OpenAI API key here or use environment variable
-openai.api_key = "your-api-key-here"
 @app.route("/chat", methods=["POST"])
 def chat():
     user_input = request.json.get("message")
@@ -14,15 +19,15 @@ def chat():
         return jsonify({"error": "No input provided"}), 400
 
     try:
-        response = openai.ChatCompletion.create(
-            model="gpt-4o-mini",  # Use "gpt-4" if you have access
+        response = client.chat.completions.create(
+            model=os.getenv("MODEL_NAME", "deepseek-chat"),
             messages=[
                 {"role": "system", "content": "You are a helpful assistant."},
                 {"role": "user", "content": user_input}
             ]
         )
 
-        answer = response.choices[0].message["content"].strip()
+        answer = response.choices[0].message.content.strip()
         return jsonify({"response": answer})
 
     except Exception as e:
@@ -30,13 +35,3 @@ def chat():
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-'''
-
-
-curl -X POST http://127.0.0.1:5000/chat -H "Content-Type: application/json" -d "{\"message\": \"Tell me a joke\"}"
-
-
-
-
-'''
